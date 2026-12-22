@@ -17,3 +17,23 @@ module "security" {
   app_port     = var.app_port
 }
 
+module "compute" {
+  source = "../../modules/compute"
+
+  project_name              = var.project_name
+  environment               = var.environment
+  vpc_id                    = module.vpc.vpc_id
+  public_subnet_ids         = module.vpc.public_subnet_ids
+  alb_sg_id                 = module.security.alb_sg_id
+  app_sg_id                 = module.security.app_sg_id
+  ssm_instance_profile_name = module.security.ssm_instance_profile_name
+  app_port                  = var.app_port
+}
+
+module "observability" {
+  source = "../../modules/observability"
+
+  project_name = var.project_name
+  environment  = var.environment
+  instance_id  = module.compute.instance_id
+}

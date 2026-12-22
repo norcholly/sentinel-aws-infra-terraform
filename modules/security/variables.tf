@@ -15,4 +15,7 @@ variable "app_port" {
   default = "8000"
 }
 
-
+variable "vpc_cidr" {
+  type    = string
+  default = "10.0.0.0/16"
+}

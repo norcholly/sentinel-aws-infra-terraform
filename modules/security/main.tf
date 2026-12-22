@@ -11,10 +11,10 @@ resource "aws_security_group" "alb_sg" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    from_port   = var.app_port
+    to_port     = var.app_port
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
   }
 }
 
@@ -32,9 +32,12 @@ resource "aws_security_group" "app_sg" {
   }
 
   egress {
+    description = "Allow outbound traffic for SSM, apt, and Docker Hub"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
+    # Ucretli VPC Endpoint olmadan SSM, apt ve Docker Hub erisimi icin gerekli
+    # trivy:ignore:AVD-AWS-0104
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
