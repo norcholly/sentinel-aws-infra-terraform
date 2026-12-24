@@ -21,48 +21,29 @@ resource "aws_internet_gateway" "tf_igw" {
   }
 }
 
-resource "aws_subnet" "public_1" {
+resource "aws_subnet" "public" {
+  for_each = { for i, cidr in var.public_subnet_cidrs : cidr => i }
+
   vpc_id                  = aws_vpc.tf_vpc.id
-  cidr_block              = var.public_subnet_cidrs[0]
-  availability_zone       = data.aws_availability_zones.tf_az.names[0]
+  cidr_block              = each.key
+  availability_zone       = data.aws_availability_zones.tf_az.names[each.value]
   map_public_ip_on_launch = true
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-public-1"
+    Name        = "${var.project_name}-${var.environment}-public-${each.value + 1}"
     Environment = var.environment
   }
 }
 
-resource "aws_subnet" "public_2" {
-  vpc_id                  = aws_vpc.tf_vpc.id
-  cidr_block              = var.public_subnet_cidrs[1]
-  availability_zone       = data.aws_availability_zones.tf_az.names[1]
-  map_public_ip_on_launch = true
+resource "aws_subnet" "private" {
+  for_each = { for i, cidr in var.private_subnet_cidrs : cidr => i }
 
-  tags = {
-    Name        = "${var.project_name}-${var.environment}-public-2"
-    Environment = var.environment
-  }
-}
-
-resource "aws_subnet" "private_1" {
   vpc_id            = aws_vpc.tf_vpc.id
-  cidr_block        = var.private_subnet_cidrs[0]
-  availability_zone = data.aws_availability_zones.tf_az.names[0]
+  cidr_block        = each.key
+  availability_zone = data.aws_availability_zones.tf_az.names[each.value]
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-private-1"
-    Environment = var.environment
-  }
-}
-
-resource "aws_subnet" "private_2" {
-  vpc_id            = aws_vpc.tf_vpc.id
-  cidr_block        = var.private_subnet_cidrs[1]
-  availability_zone = data.aws_availability_zones.tf_az.names[1]
-
-  tags = {
-    Name        = "${var.project_name}-${var.environment}-private-2"
+    Name        = "${var.project_name}-${var.environment}-private-${each.value + 1}"
     Environment = var.environment
   }
 }
@@ -90,22 +71,16 @@ resource "aws_route_table" "private_route_table" {
   }
 }
 
-resource "aws_route_table_association" "public_1_route_table_association" {
-  subnet_id      = aws_subnet.public_1.id
+resource "aws_route_table_association" "public" {
+  for_each = aws_subnet.public
+
+  subnet_id      = each.value.id
   route_table_id = aws_route_table.public_route_table.id
 }
 
-resource "aws_route_table_association" "public_2_route_table_association" {
-  subnet_id      = aws_subnet.public_2.id
-  route_table_id = aws_route_table.public_route_table.id
-}
+resource "aws_route_table_association" "private" {
+  for_each = aws_subnet.private
 
-resource "aws_route_table_association" "private_1_route_table_association" {
-  subnet_id      = aws_subnet.private_1.id
-  route_table_id = aws_route_table.private_route_table.id
-}
-
-resource "aws_route_table_association" "private_2_route_table_association" {
-  subnet_id      = aws_subnet.private_2.id
+  subnet_id      = each.value.id
   route_table_id = aws_route_table.private_route_table.id
 }

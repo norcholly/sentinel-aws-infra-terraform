@@ -12,10 +12,9 @@ variable "vpc_id" {
 
 variable "app_port" {
   type    = number
-  default = "8000"
+  default = 8000
 }
 
 variable "vpc_cidr" {
-  type    = string
-  default = "10.0.0.0/16"
+  type = string
 }
