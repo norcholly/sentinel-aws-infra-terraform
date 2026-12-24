@@ -7,8 +7,7 @@ resource "aws_vpc" "tf_vpc" {
   enable_dns_hostnames = true
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-vpc"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-vpc"
   }
 }
 
@@ -16,8 +15,7 @@ resource "aws_internet_gateway" "tf_igw" {
   vpc_id = aws_vpc.tf_vpc.id
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-igw"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-igw"
   }
 }
 
@@ -30,8 +28,7 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-public-${each.value + 1}"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-public-${each.value + 1}"
   }
 }
 
@@ -43,8 +40,7 @@ resource "aws_subnet" "private" {
   availability_zone = data.aws_availability_zones.tf_az.names[each.value]
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-private-${each.value + 1}"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-private-${each.value + 1}"
   }
 }
 
@@ -57,8 +53,7 @@ resource "aws_route_table" "public_route_table" {
   }
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-public-rt"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-public-rt"
   }
 }
 
@@ -66,8 +61,7 @@ resource "aws_route_table" "private_route_table" {
   vpc_id = aws_vpc.tf_vpc.id
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-private-rt"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-private-rt"
   }
 }
 

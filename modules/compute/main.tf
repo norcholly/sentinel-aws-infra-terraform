@@ -36,8 +36,7 @@ resource "aws_instance" "app" {
   }
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-app"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-app"
   }
 }
 
@@ -50,8 +49,7 @@ resource "aws_lb" "app" {
   drop_invalid_header_fields = true
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-alb"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-alb"
   }
 }
 
@@ -72,8 +70,7 @@ resource "aws_lb_target_group" "app" {
   }
 
   tags = {
-    Name        = "${var.project_name}-${var.environment}-tg"
-    Environment = var.environment
+    Name = "${var.project_name}-${var.environment}-tg"
   }
 }
 
