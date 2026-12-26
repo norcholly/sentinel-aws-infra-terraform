@@ -40,6 +40,8 @@ resource "aws_instance" "app" {
   }
 }
 
+# Internet-facing by design: this ALB is the public entry point of the application.
+# trivy:ignore:AVD-AWS-0053
 resource "aws_lb" "app" {
   name                       = "${var.project_name}-${var.environment}-alb"
   internal                   = false
@@ -74,7 +76,8 @@ resource "aws_lb_target_group" "app" {
   }
 }
 
-# Dev labinda ozel domain ve ACM sertifikasi olmadigi icin HTTP kullaniliyor
+# HTTP only: the dev lab has no custom domain or ACM certificate.
+# Add an HTTPS listener (443 + ACM) and redirect 80 -> 443 once a domain is available.
 # trivy:ignore:AVD-AWS-0054
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.app.arn

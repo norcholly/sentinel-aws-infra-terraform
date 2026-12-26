@@ -4,6 +4,7 @@ resource "aws_security_group" "alb_sg" {
   vpc_id      = var.vpc_id
 
   ingress {
+    description = "HTTP from the internet"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
@@ -11,6 +12,7 @@ resource "aws_security_group" "alb_sg" {
   }
 
   egress {
+    description = "App port to targets inside the VPC only"
     from_port   = var.app_port
     to_port     = var.app_port
     protocol    = "tcp"
@@ -25,6 +27,7 @@ resource "aws_security_group" "app_sg" {
   vpc_id      = var.vpc_id
 
   ingress {
+    description     = "App port from the ALB security group only"
     from_port       = var.app_port
     to_port         = var.app_port
     protocol        = "tcp"
@@ -36,7 +39,8 @@ resource "aws_security_group" "app_sg" {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    # Ucretli VPC Endpoint olmadan SSM, apt ve Docker Hub erisimi icin gerekli
+    # Open egress: no NAT Gateway or VPC endpoints (cost), so the instance reaches SSM, apt and
+    # Docker Hub over its public IP. Restrict to 443/80 or use VPC endpoints in production.
     # trivy:ignore:AVD-AWS-0104
     cidr_blocks = ["0.0.0.0/0"]
   }

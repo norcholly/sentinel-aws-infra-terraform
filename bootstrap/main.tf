@@ -14,6 +14,9 @@ resource "aws_s3_bucket_versioning" "project_1_bucket_bootstrap" {
   }
 }
 
+# SSE-S3 (AES256) instead of a customer-managed KMS key to stay within the $5/month lab budget.
+# Switch to a KMS CMK in production if key access must be audited separately.
+# trivy:ignore:AVD-AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "project_1_bucket_bootstrap" {
   bucket = aws_s3_bucket.project_1_bucket_bootstrap.id
 

@@ -22,10 +22,9 @@ resource "aws_internet_gateway" "tf_igw" {
 resource "aws_subnet" "public" {
   for_each = { for i, cidr in var.public_subnet_cidrs : cidr => i }
 
-  vpc_id                  = aws_vpc.tf_vpc.id
-  cidr_block              = each.key
-  availability_zone       = data.aws_availability_zones.tf_az.names[each.value]
-  map_public_ip_on_launch = true
+  vpc_id            = aws_vpc.tf_vpc.id
+  cidr_block        = each.key
+  availability_zone = data.aws_availability_zones.tf_az.names[each.value]
 
   tags = {
     Name = "${var.project_name}-${var.environment}-public-${each.value + 1}"
