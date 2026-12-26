@@ -26,7 +26,7 @@ resource "aws_instance" "app" {
 
   metadata_options {
     http_endpoint = "enabled"
-    http_tokens   = "required" # IMDSv2 zorunlu
+    http_tokens   = "required" # Enforce IMDSv2 (session tokens)
   }
 
   root_block_device {
